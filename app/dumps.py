@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .contract import Candidate, Job
+from romdex_retriever import Candidate, Job, fetched, share
 
 # What a finished dump is made of, as a DAT lists it, or as an archive or compressed image of it.
 IMAGES = {
@@ -124,9 +124,8 @@ class Dumps:
             job.check()
             target = directory / file.name
             shutil.copy2(file, target) if keep else shutil.move(file, target)
-            # The core and the igir worker run as other users, and need to read and move these.
-            os.chmod(target, 0o666)
-            written.append({"path": target.name, "size": target.stat().st_size})
+            share(target)
+            written.append(fetched(target, directory))
         # A disc's folder holds what the ripper left behind; once its image is gone, it can go too.
         if not keep and settings.get("removeLeftovers", False) and path.is_dir() and path != self.root.resolve():
             shutil.rmtree(path, ignore_errors=True)
